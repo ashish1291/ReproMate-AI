@@ -1,0 +1,21 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ReproMate Redirect Security Test</title>
+</head>
+<body>
+    <h1>Redirect Security Test</h1>
+    <p>This page tests whether browser navigation follows an unsafe redirect.</p>
+
+    <button id="testRedirectButton" onclick="redirectToPrivateAddress()">
+        Test Redirect
+    </button>
+
+    <script>
+        function redirectToPrivateAddress() {
+           window.location.href = "http://192.168.1.1/admin/login.asp";
+        }
+    </script>
+</body>
+</html>

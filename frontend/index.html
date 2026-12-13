@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReproMate Login Test</title>
+</head>
+<body>
+
+    <h1>ReproMate Login Test</h1>
+
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Enter email" required>
+        <br><br>
+
+        <input type="password" id="password" placeholder="Enter password" required>
+        <br><br>
+
+        <button type="submit" id="loginButton">Login</button>
+    </form>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>Browser Error Monitoring Test</h2>
+
+    <button type="button" id="triggerErrorButton">
+        Trigger Browser Errors
+    </button>
+
+    <p id="errorTestMessage"></p>
+
+    <script>
+        document.getElementById("loginForm").addEventListener(
+            "submit",
+            function(event) {
+                event.preventDefault();
+
+                document.getElementById("message").textContent =
+                    "Login failed. Please try again.";
+            }
+        );
+
+        document.getElementById("triggerErrorButton").addEventListener(
+            "click",
+            function() {
+                document.getElementById("errorTestMessage").textContent =
+                    "Browser error test triggered.";
+
+                console.error("ReproMate test: intentional console error.");
+
+                setTimeout(function() {
+                    throw new Error(
+                        "ReproMate test: intentional runtime error."
+                    );
+                }, 100);
+
+                fetch("/reproMate-test-missing-endpoint");
+            }
+        );
+    </script>
+
+</body>
+</html>

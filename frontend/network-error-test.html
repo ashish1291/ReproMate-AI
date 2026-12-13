@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Error Test</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border-radius: 14px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #6254e7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Network Error Test</h1>
+
+        <p>This page tests network error detection.</p>
+
+        <button id="triggerNetworkError">
+            Trigger Network Error
+        </button>
+
+        <p id="networkMessage">No network error triggered yet.</p>
+
+    </div>
+
+    <script>
+        document.getElementById("triggerNetworkError")
+            .addEventListener("click", async function () {
+
+                document.getElementById("networkMessage").innerText =
+                    "Network request triggered!";
+
+                try {
+                    const response = await fetch(
+                        "/reproMate-test-missing-endpoint"
+                    );
+
+                    if (!response.ok) {
+                        document.getElementById("networkMessage").innerText =
+                            "Network error detected! HTTP " + response.status;
+                    }
+
+                } catch (error) {
+                    document.getElementById("networkMessage").innerText =
+                        "Network error detected!";
+                }
+            });
+    </script>
+
+</body>
+</html>

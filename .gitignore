@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+Backend/reproMate.db
+Backend/evidence/
+.idea/
+test_failure.png

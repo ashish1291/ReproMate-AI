@@ -1,0 +1,1092 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReproMate AI | Debugging Workspace</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Dashboard structure */
+        .app-shell {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            min-height: 100vh;
+            max-width: 1500px;
+            margin: auto;
+            gap: 24px;
+        }
+
+        .sidebar {
+            background: #171b2b;
+            color: #fff;
+            border-radius: 22px;
+            padding: 28px 18px;
+            min-height: calc(100vh - 48px);
+            position: sticky;
+            top: 24px;
+            height: fit-content;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .brand span { color: #8b9cff; }
+
+        .brand-caption {
+            color: #9ba3b8;
+            font-size: 12px;
+            padding: 0 12px;
+            margin-bottom: 35px;
+        }
+
+        .nav-label {
+            color: #858da3;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c5cada;
+            padding: 12px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 5px 0;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #303957;
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #343a50;
+            margin-top: 35px;
+            padding: 18px 10px 0;
+            color: #9ba3b8;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .workspace { min-width: 0; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 26px;
+            padding: 8px 2px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            margin: 0 0 5px;
+        }
+
+        .topbar p {
+            color: #737987;
+            font-size: 13px;
+        }
+
+        .system-pill {
+            background: #eaf8f0;
+            color: #168653;
+            border: 1px solid #d4efdf;
+            border-radius: 30px;
+            padding: 9px 14px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .welcome-panel {
+            background: linear-gradient(120deg, #222d50, #394a83);
+            color: white;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-panel h2 {
+            color: white;
+            font-size: 23px;
+            margin-bottom: 9px;
+        }
+
+        .welcome-panel p {
+            color: #d5dcf2;
+            font-size: 13px;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .section-heading p {
+            color: #737987;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-hint {
+            font-size: 11px;
+            color: #81899a;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .required-mark { color: #d9363e; }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .form-actions button { min-width: 190px; }
+
+        .secondary-note {
+            color: #737987;
+            font-size: 12px;
+        }
+
+        .result-anchor { scroll-margin-top: 20px; }
+
+        .dashboard-section {
+            margin-bottom: 24px;
+            scroll-margin-top: 20px;
+        }
+
+        .empty-help {
+            padding: 18px;
+            border: 1px dashed #d8deeb;
+            border-radius: 13px;
+            color: #737987;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .step-list {
+            padding-left: 22px;
+            line-height: 1.8;
+        }
+
+        .step-list li {
+            padding-left: 5px;
+            margin-bottom: 8px;
+        }
+
+        .report-section h3 {
+            margin-bottom: 9px;
+        }
+
+        .comparison-item {
+            min-width: 0;
+        }
+
+        .evidence-item img {
+            cursor: zoom-in;
+        }
+
+        .history-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .history-toolbar button { min-width: 160px; }
+
+        @media (max-width: 900px) {
+            .app-shell { grid-template-columns: 190px minmax(0, 1fr); gap: 16px; }
+            .sidebar { padding: 22px 12px; }
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 14px; }
+            .app-shell { display: block; }
+            .sidebar {
+                position: static;
+                min-height: auto;
+                margin-bottom: 20px;
+                padding: 18px;
+            }
+            .brand-caption, .sidebar-footer, .nav-label { display: none; }
+            .brand { margin-bottom: 14px; }
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            .sidebar a { margin: 0; padding: 9px 11px; }
+            .topbar { align-items: flex-start; }
+            .welcome-panel { padding: 22px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">ReproMate<span> AI</span></div>
+        <div class="brand-caption">Intelligent debugging workspace</div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav>
+            <a href="#overview" class="active">⌂ &nbsp; Overview</a>
+            <a href="#new-test">＋ &nbsp; New Bug Test</a>
+            <a href="#results">◈ &nbsp; AI Analysis</a>
+            <a href="#finalReport">▤ &nbsp; Bug Reports</a>
+            <a href="#testHistory">◷ &nbsp; Test History</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>ReproMate AI</strong><br>
+            AI-powered website testing<br>
+            Hackathon Edition
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+
+        <header class="topbar" id="overview">
+            <div>
+                <h1>Overview</h1>
+                <p>Your website debugging workspace</p>
+            </div>
+            <span class="system-pill">● System Ready</span>
+        </header>
+
+        <main>
+
+            <!-- WELCOME -->
+            <section class="welcome-panel">
+                <h2>Find bugs. Reproduce issues. Get answers.</h2>
+                <p>
+                    Describe a problem on your website. ReproMate AI will
+                    analyze it, prepare browser tests, capture evidence
+                    and generate an easy-to-understand bug report.
+                </p>
+            </section>
+
+            <!-- NEW BUG TEST -->
+            <section class="card dashboard-section" id="new-test">
+
+                <div class="section-heading">
+                    <h2>Start a New Bug Test</h2>
+                    <p>Tell us what is going wrong on your website.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="websiteUrl">
+                        Website URL <span class="required-mark">*</span>
+                    </label>
+                    <input
+                        type="url"
+                        id="websiteUrl"
+                        placeholder="https://example.com"
+                    >
+                    <p class="form-hint">
+                        Enter the website address you want to test.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">
+                        Describe the Problem <span class="required-mark">*</span>
+                    </label>
+                    <textarea
+                        id="description"
+                        placeholder="Example: The login button does not work when I click it."
+                    ></textarea>
+                    <p class="form-hint">
+                        Explain what happened and where you noticed the issue.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="logs">Error Logs (Optional)</label>
+                    <textarea
+                        id="logs"
+                        placeholder="Paste any website error messages here, if available..."
+                    ></textarea>
+                    <p class="form-hint">
+                        Don't have error logs? You can leave this empty.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="workflow">
+                        Steps to Reach the Problem <span class="required-mark">*</span>
+                    </label>
+                    <textarea
+                        id="workflow"
+                        placeholder="Example: Open the login page, enter email and password, then click Login."
+                    ></textarea>
+                    <p class="form-hint">
+                        Tell ReproMate what actions it should perform in the browser.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="expectedResult">
+                        What Should Happen? <span class="required-mark">*</span>
+                    </label>
+                    <textarea
+                        id="expectedResult"
+                        placeholder="Example: The user should successfully reach the dashboard."
+                    ></textarea>
+                    <p class="form-hint">
+                        Describe the correct result you expected.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button id="analyzeButton">Analyze My Bug →</button>
+                    <span class="secondary-note">AI analysis starts after you submit.</span>
+                </div>
+
+            </section>
+
+            <!-- AI ANALYSIS -->
+            <section class="card dashboard-section result-anchor"
+                     id="results" style="display:none;">
+
+                <div class="section-heading">
+                    <h2>AI Bug Analysis</h2>
+                    <p>Here is what ReproMate understood about the problem.</p>
+                </div>
+
+                <h3 id="bugTitle"></h3>
+                <div id="analysisDetails"></div>
+
+                <div class="form-actions" style="margin-top:24px;">
+                    <button id="runTestButton">Run Browser Test →</button>
+                    <span class="secondary-note">
+                        ReproMate will open the website and perform the test steps.
+                    </span>
+                </div>
+
+                <div id="testResult"></div>
+            </section>
+
+            <!-- FINAL REPORT -->
+            <section class="card dashboard-section result-anchor"
+                     id="finalReport" style="display:none;">
+
+                <div class="section-heading">
+                    <h2>Final Bug Report</h2>
+                    <p>Your browser test results and supporting evidence.</p>
+                </div>
+
+                <div id="finalReportDetails"></div>
+            </section>
+
+            <!-- TEST HISTORY -->
+            <section class="card dashboard-section" id="testHistory">
+
+                <div class="history-toolbar">
+                    <div class="section-heading">
+                        <h2>Test History</h2>
+                        <p>Review previously executed browser tests.</p>
+                    </div>
+
+                    <button id="loadHistoryButton">Load Test History</button>
+                </div>
+
+                <div id="historyResults">
+                    <div class="empty-help">
+                        Your previous test reports will appear here.
+                        Select "Load Test History" to view them.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            ReproMate AI · Intelligent Website Debugging Assistant
+        </footer>
+
+    </div>
+</div>
+
+<script>
+    let bugAnalysisData = null;
+    let browserTestData = null;
+
+    const analyzeButton = document.getElementById("analyzeButton");
+    const runTestButton = document.getElementById("runTestButton");
+    const loadHistoryButton = document.getElementById("loadHistoryButton");
+
+    // Create a report information card safely.
+
+    function createReportField(label, value) {
+        const section = document.createElement("div");
+        section.className = "report-section";
+
+        const heading = document.createElement("h3");
+        heading.textContent = label;
+
+        const paragraph = document.createElement("p");
+        paragraph.className = "report-value";
+        paragraph.textContent = value || "Not available.";
+
+        section.appendChild(heading);
+        section.appendChild(paragraph);
+
+        return section;
+    }
+
+    // Screenshot evidence gallery.
+
+    function createEvidenceGallery(evidencePaths) {
+        const gallery = document.createElement("div");
+        gallery.className = "screenshot-gallery";
+
+        if (!Array.isArray(evidencePaths) || evidencePaths.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "No screenshot evidence available.";
+            gallery.appendChild(message);
+            return gallery;
+        }
+
+        evidencePaths.forEach(function (path) {
+            const normalizedPath = String(path).replace(/\\/g, "/");
+
+            const match = normalizedPath.match(
+                /(test_[a-f0-9]{8})\/((?:step_[0-9]{2}_[a-z_]+|failure)\.png)$/i
+            );
+
+            if (!match) {
+                console.warn("Invalid evidence path:", path);
+                return;
+            }
+
+            const testFolder = match[1];
+            const filename = match[2];
+
+            const imageUrl =
+                "/api/evidence/" +
+                encodeURIComponent(testFolder) +
+                "/" +
+                encodeURIComponent(filename);
+
+            const item = document.createElement("div");
+            item.className = "evidence-item";
+
+            const link = document.createElement("a");
+            link.href = imageUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            const image = document.createElement("img");
+            image.src = imageUrl;
+            image.alt = "Screenshot evidence: " + filename;
+            image.loading = "lazy";
+
+            image.onerror = function () {
+                image.style.display = "none";
+
+                const errorMessage = document.createElement("p");
+                errorMessage.textContent =
+                    "Unable to load screenshot: " + filename;
+
+                item.appendChild(errorMessage);
+            };
+
+            link.appendChild(image);
+
+            const caption = document.createElement("p");
+            caption.textContent = filename;
+
+            item.appendChild(link);
+            item.appendChild(caption);
+            gallery.appendChild(item);
+        });
+
+        if (gallery.children.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "No valid screenshot paths found.";
+            gallery.appendChild(message);
+        }
+
+        return gallery;
+    }
+
+    // AI bug analysis.
+
+
+analyzeButton.addEventListener("click", async function () {
+    const description =
+        document.getElementById("description").value.trim();
+
+    const logs =
+        document.getElementById("logs").value;
+
+    if (description.length < 5) {
+        alert("Please enter a valid bug description.");
+        return;
+    }
+
+    // Start loading
+    analyzeButton.disabled = true;
+    analyzeButton.textContent = "Analyzing your bug...";
+
+    // Create visible loading panel
+    let analysisStatus = document.getElementById("analysisStatus");
+
+    if (!analysisStatus) {
+        analysisStatus = document.createElement("div");
+        analysisStatus.id = "analysisStatus";
+        analysisStatus.className = "analysis-status";
+        analysisStatus.setAttribute("role", "status");
+        analysisStatus.setAttribute("aria-live", "polite");
+
+        analyzeButton.parentElement.insertAdjacentElement(
+            "afterend",
+            analysisStatus
+        );
+    }
+
+    analysisStatus.className = "analysis-status is-loading";
+    analysisStatus.replaceChildren();
+
+    const spinner = document.createElement("div");
+    spinner.className = "analysis-spinner";
+
+    const statusContent = document.createElement("div");
+
+    const statusTitle = document.createElement("h3");
+    statusTitle.textContent = "ReproMate AI is analyzing your bug";
+
+    const statusMessage = document.createElement("p");
+    statusMessage.textContent =
+        "Sending your bug description and error logs to AI...";
+
+    statusContent.append(statusTitle, statusMessage);
+    analysisStatus.append(spinner, statusContent);
+
+    try {
+        const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                description: description,
+                log_text: logs
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(
+                errorData.detail || "Bug analysis failed."
+            );
+        }
+
+        const data = await response.json();
+
+        bugAnalysisData = data;
+        browserTestData = null;
+
+        document.getElementById("results").style.display = "block";
+        document.getElementById("finalReport").style.display = "none";
+
+        document.getElementById("bugTitle").textContent =
+            data.bug_title || "Bug Analysis";
+
+        const details = document.getElementById("analysisDetails");
+        details.replaceChildren();
+
+        const fields = [
+            ["Summary", data.summary],
+            ["Severity", data.severity],
+            ["Possible Cause", data.possible_cause],
+            ["Expected Behavior", data.expected_behavior],
+            ["Actual Behavior", data.actual_behavior]
+        ];
+
+        fields.forEach(function (field) {
+            details.appendChild(
+                createReportField(field[0], field[1])
+            );
+        });
+
+        const stepsHeading = document.createElement("h3");
+        stepsHeading.textContent = "Steps to Reproduce the Problem";
+        details.appendChild(stepsHeading);
+
+        const stepsList = document.createElement("ol");
+        stepsList.className = "step-list";
+
+        (data.reproduction_steps || []).forEach(function (step) {
+            const item = document.createElement("li");
+            item.textContent = step;
+            stepsList.appendChild(item);
+        });
+
+        details.appendChild(stepsList);
+
+        document.getElementById("testResult").textContent = "";
+
+        // Show successful completion
+        analysisStatus.className = "analysis-status is-success";
+        analysisStatus.replaceChildren();
+
+        const successIcon = document.createElement("div");
+        successIcon.className = "analysis-success-icon";
+        successIcon.textContent = "✓";
+
+        const successContent = document.createElement("div");
+
+        const successTitle = document.createElement("h3");
+        successTitle.textContent = "Bug Analysis Completed!";
+
+        const successMessage = document.createElement("p");
+        successMessage.textContent =
+            "Your bug report and reproduction steps are ready.";
+
+        successContent.append(successTitle, successMessage);
+        analysisStatus.append(successIcon, successContent);
+
+        document.getElementById("results").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        analysisStatus.className = "analysis-status is-error";
+        analysisStatus.replaceChildren();
+
+        const errorTitle = document.createElement("h3");
+        errorTitle.textContent = "Analysis could not be completed";
+
+        const errorMessage = document.createElement("p");
+        errorMessage.textContent = error.message;
+
+        analysisStatus.append(errorTitle, errorMessage);
+
+        alert(error.message);
+
+    } finally {
+        analyzeButton.disabled = false;
+        analyzeButton.textContent = "Analyze My Bug →";
+    }
+});
+
+
+    // Playwright browser test.
+
+    runTestButton.addEventListener("click", async function () {
+        const websiteUrl =
+            document.getElementById("websiteUrl").value.trim();
+
+        const workflow =
+            document.getElementById("workflow").value.trim();
+
+        const expectedResult =
+            document.getElementById("expectedResult").value.trim();
+
+        if (!bugAnalysisData) {
+            alert("Please analyze the bug first.");
+            return;
+        }
+
+        if (!websiteUrl || !workflow || !expectedResult) {
+            alert(
+                "Please enter website URL, workflow instructions and expected result."
+            );
+            return;
+        }
+
+        runTestButton.disabled = true;
+        runTestButton.textContent = "Running Browser Test...";
+
+        const resultDiv = document.getElementById("testResult");
+
+        resultDiv.textContent =
+            "ReproMate is preparing the test plan and testing your website...";
+
+        try {
+            const response = await fetch("/api/run-test", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    website_url: websiteUrl,
+                    workflow_instructions: workflow,
+                    expected_result: expectedResult
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(
+                    errorData.detail || "Browser test failed to execute."
+                );
+            }
+
+            browserTestData = await response.json();
+
+            resultDiv.textContent =
+                "Browser Test Status: " + browserTestData.status +
+                "\n\n" + browserTestData.output;
+
+            const reportResponse = await fetch("/api/final-report", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    website_url: websiteUrl,
+                    bug_analysis: bugAnalysisData,
+                    test_result: browserTestData
+                })
+            });
+
+            if (!reportResponse.ok) {
+                const errorData = await reportResponse.json();
+                throw new Error(
+                    errorData.detail ||
+                    "Final bug report generation failed."
+                );
+            }
+
+            const report = await reportResponse.json();
+            displayFinalReport(report);
+
+        } catch (error) {
+            resultDiv.textContent = "Error: " + error.message;
+        } finally {
+            runTestButton.disabled = false;
+            runTestButton.textContent = "Run Browser Test →";
+        }
+    });
+
+    // Display final bug report.
+
+    function displayFinalReport(report) {
+        const reportSection = document.getElementById("finalReport");
+        const reportDetails = document.getElementById("finalReportDetails");
+
+        reportDetails.replaceChildren();
+
+        const fields = [
+            ["Bug Title", report.bug_title],
+            ["Summary", report.summary],
+            ["Severity", report.severity],
+            ["Possible Cause", report.possible_cause],
+            ["Expected Behavior", report.expected_behavior],
+            ["Actual Behavior", report.actual_behavior]
+        ];
+
+        fields.forEach(function (field) {
+            reportDetails.appendChild(
+                createReportField(field[0], field[1])
+            );
+        });
+
+        // Browser test status.
+
+        const statusSection = document.createElement("div");
+        statusSection.className = "report-section";
+
+        const statusHeading = document.createElement("h3");
+        statusHeading.textContent = "Browser Test Result";
+
+        const statusBadge = document.createElement("span");
+
+        const status = String(
+            report.test_status || "UNKNOWN"
+        ).toUpperCase();
+
+        statusBadge.className =
+            "report-status " +
+            (status === "PASS" ? "status-pass" : "status-fail");
+
+        statusBadge.textContent = status;
+
+        statusSection.appendChild(statusHeading);
+        statusSection.appendChild(statusBadge);
+        reportDetails.appendChild(statusSection);
+
+        reportDetails.appendChild(
+            createReportField("Failed Step", report.failed_step)
+        );
+
+        // Expected vs Actual comparison.
+
+        const comparisonSection = document.createElement("div");
+        comparisonSection.className = "report-section";
+
+        const comparisonHeading = document.createElement("h3");
+        comparisonHeading.textContent = "Expected vs Actual";
+        comparisonSection.appendChild(comparisonHeading);
+
+        if (report.expected_vs_actual) {
+            const lines = report.expected_vs_actual.split("\n");
+
+            const comparisonBox = document.createElement("div");
+            comparisonBox.className = "comparison-box";
+
+            lines.forEach(function (line) {
+                if (!line.trim()) return;
+
+                const item = document.createElement("div");
+                item.className = "comparison-item";
+
+                if (line.startsWith("Expected:")) {
+                    item.classList.add("expected");
+                } else if (line.startsWith("Actual:")) {
+                    item.classList.add("actual");
+                }
+
+                item.textContent = line;
+                comparisonBox.appendChild(item);
+            });
+
+            comparisonSection.appendChild(comparisonBox);
+        } else {
+            const message = document.createElement("p");
+            message.textContent = "No comparison details available.";
+            comparisonSection.appendChild(message);
+        }
+
+        reportDetails.appendChild(comparisonSection);
+
+        reportDetails.appendChild(
+            createReportField("Error Explanation", report.error_explanation)
+        );
+
+        reportDetails.appendChild(
+            createReportField("Suggested Fix", report.suggested_fix)
+        );
+
+        // Reproduction steps.
+
+        const stepsSection = document.createElement("div");
+        stepsSection.className = "report-section";
+
+        const stepsHeading = document.createElement("h3");
+        stepsHeading.textContent = "Steps to Reproduce the Problem";
+        stepsSection.appendChild(stepsHeading);
+
+        const stepsList = document.createElement("ol");
+        stepsList.className = "step-list";
+
+        (report.reproduction_steps || []).forEach(function (step) {
+            const item = document.createElement("li");
+            item.textContent = step;
+            stepsList.appendChild(item);
+        });
+
+        stepsSection.appendChild(stepsList);
+        reportDetails.appendChild(stepsSection);
+
+        reportDetails.appendChild(
+            createReportField("Detailed Test Output", report.test_output)
+        );
+
+        // Screenshot evidence.
+
+        const evidenceSection = document.createElement("div");
+        evidenceSection.className = "report-section";
+
+        const evidenceHeading = document.createElement("h3");
+        evidenceHeading.textContent = "Screenshot Evidence";
+        evidenceSection.appendChild(evidenceHeading);
+
+        evidenceSection.appendChild(
+            createEvidenceGallery(report.evidence)
+        );
+
+        reportDetails.appendChild(evidenceSection);
+
+        reportSection.style.display = "block";
+
+        reportSection.scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // Load test history.
+
+    loadHistoryButton.addEventListener("click", async function () {
+        loadHistoryButton.disabled = true;
+        loadHistoryButton.textContent = "Loading History...";
+
+        const historyResults =
+            document.getElementById("historyResults");
+
+        historyResults.textContent = "Fetching previous test records...";
+
+        try {
+            const response = await fetch("/api/test-history");
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(
+                    errorData.detail || "Unable to load test history."
+                );
+            }
+
+            const data = await response.json();
+            historyResults.replaceChildren();
+
+            const count = document.createElement("p");
+            count.textContent = "Total Tests: " + data.total_records;
+            historyResults.appendChild(count);
+
+            if (!Array.isArray(data.history) || data.history.length === 0) {
+                const message = document.createElement("p");
+                message.textContent = "No previous tests found.";
+                historyResults.appendChild(message);
+            } else {
+                data.history.forEach(function (record) {
+                    const card = document.createElement("details");
+                    card.className = "history-card";
+
+                    const summary = document.createElement("summary");
+
+                    const title = document.createElement("span");
+                    title.className = "history-summary-title";
+                    title.textContent =
+                        record.bug_title || "Untitled bug";
+
+                    const meta = document.createElement("span");
+                    meta.className = "history-summary-meta";
+
+                    const status = document.createElement("span");
+
+                    const normalizedStatus = String(
+                        record.test_status || "UNKNOWN"
+                    ).toUpperCase();
+
+                    status.className =
+                        "history-pill " +
+                        (normalizedStatus === "PASS" ? "pass" : "fail");
+
+                    status.textContent = normalizedStatus;
+
+                    const severity = document.createElement("span");
+                    severity.textContent =
+                        "Severity: " + (record.severity || "Unknown");
+
+                    const date = document.createElement("span");
+                    date.textContent = record.created_at || "";
+
+                    meta.appendChild(status);
+                    meta.appendChild(severity);
+                    meta.appendChild(date);
+
+                    summary.appendChild(title);
+                    summary.appendChild(meta);
+                    card.appendChild(summary);
+
+                    const content = document.createElement("div");
+                    content.className = "history-content";
+
+                    const website = document.createElement("p");
+                    website.textContent =
+                        "Website: " +
+                        (record.website_url || "Not available");
+
+                    content.appendChild(website);
+
+                    if (record.failed_step) {
+                        content.appendChild(
+                            createReportField("Failed Step", record.failed_step)
+                        );
+                    }
+
+                    if (record.expected_vs_actual) {
+                        content.appendChild(
+                            createReportField(
+                                "Expected vs Actual",
+                                record.expected_vs_actual
+                            )
+                        );
+                    }
+
+                    if (record.error_explanation) {
+                        content.appendChild(
+                            createReportField(
+                                "Error Explanation",
+                                record.error_explanation
+                            )
+                        );
+                    }
+
+                    if (record.suggested_fix) {
+                        content.appendChild(
+                            createReportField(
+                                "Suggested Fix",
+                                record.suggested_fix
+                            )
+                        );
+                    }
+
+                    const evidenceHeading = document.createElement("h4");
+                    evidenceHeading.textContent = "Screenshot Evidence";
+                    content.appendChild(evidenceHeading);
+
+                    content.appendChild(
+                        createEvidenceGallery(record.evidence)
+                    );
+
+                    card.appendChild(content);
+                    historyResults.appendChild(card);
+                });
+            }
+
+        } catch (error) {
+            historyResults.textContent = "Error: " + error.message;
+        } finally {
+            loadHistoryButton.disabled = false;
+            loadHistoryButton.textContent = "Load Test History";
+        }
+    });
+
+    // Highlight the selected sidebar link.
+
+    document.querySelectorAll(".sidebar nav a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            document.querySelectorAll(".sidebar nav a").forEach(function (item) {
+                item.classList.remove("active");
+            });
+            link.classList.add("active");
+        });
+    });
+</script>
+</body>
+</html>

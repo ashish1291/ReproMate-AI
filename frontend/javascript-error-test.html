@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Error Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border-radius: 14px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #6254e7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JavaScript Error Test</h1>
+        <p>This page is designed to test JavaScript error detection.</p>
+
+        <button id="triggerErrorButton">
+            Trigger JavaScript Error
+        </button>
+
+        <p id="errorTestMessage">No error triggered yet.</p>
+    </div>
+
+    <script>
+        document.getElementById("triggerErrorButton")
+            .addEventListener("click", function () {
+
+                document.getElementById("errorTestMessage").innerText =
+                    "JavaScript error triggered!";
+
+                // Intentional error for ReproMate testing
+                throw new Error("ReproMate JavaScript Runtime Test Error");
+            });
+    </script>
+</body>
+</html>
